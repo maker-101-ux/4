@@ -17,6 +17,8 @@
             margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
             font-family: "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif;
             background: #2f3542;
+            position: fixed; 
+            touch-action: none; /* 禁止移动端默认触摸行为 */
         }
 
         /* --- 2. 动态背景 --- */
@@ -25,7 +27,6 @@
             background: radial-gradient(circle, #57606f 0%, #2f3542 100%);
             z-index: 0;
         }
-        /* 弹幕层 - 增加透明度和层级 */
         .danmaku-container {
             position: absolute; top: 0; left: 0; width: 100%; height: 60%;
             pointer-events: none; overflow: hidden; z-index: 1;
@@ -49,39 +50,40 @@
             padding: 20px;
         }
         .score-board {
-            background: rgba(0,0,0,0.7); padding: 10px 20px; border-radius: 30px;
-            color: #fff; display: inline-flex; align-items: center; gap: 10px;
+            background: rgba(0,0,0,0.7); padding: 8px 15px; border-radius: 30px;
+            color: #fff; display: inline-flex; align-items: center; gap: 8px;
             border: 2px solid var(--secondary);
             align-self: flex-start; pointer-events: auto;
+            font-size: 0.9rem;
         }
-        .score-num { font-size: 1.5rem; color: var(--secondary); }
+        .score-num { font-size: 1.2rem; color: var(--secondary); font-weight: bold; }
         
-        .progress-container { width: 100%; margin-bottom: 30px; }
-        .progress-label { text-align: center; color: white; margin-bottom: 5px; text-shadow: 0 2px 4px #000; }
+        .progress-container { width: 100%; margin-bottom: env(safe-area-inset-bottom, 20px); }
+        .progress-label { text-align: center; color: white; margin-bottom: 5px; text-shadow: 0 2px 4px #000; font-size: 0.9rem; }
         .progress-bar-bg {
-            width: 100%; height: 20px; background: #57606f; border-radius: 10px; 
+            width: 100%; height: 16px; background: #57606f; border-radius: 10px; 
             overflow: hidden; border: 2px solid #fff;
         }
         .progress-bar-fill {
             width: 0%; height: 100%; background: linear-gradient(90deg, #ff6b81, #ff4757);
-            transition: width 0.2s;
+            transition: width 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         /* --- 4. 核心元素：大锅 --- */
         .pot-container {
-            position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%);
-            width: 220px; height: 160px; z-index: 5;
+            position: absolute; bottom: 15%; left: 50%; transform: translateX(-50%);
+            width: 180px; height: 130px; z-index: 5;
             display: flex; justify-content: center; align-items: flex-end;
         }
         .pot-body {
-            width: 100%; height: 110px;
+            width: 100%; height: 90px;
             background: linear-gradient(135deg, #333 0%, #111 100%);
             border-radius: 10px 10px 60px 60px;
             border: 4px solid #555; position: relative;
             box-shadow: 0 15px 40px rgba(0,0,0,0.6);
         }
         .soup {
-            position: absolute; top: 10px; left: 10px; right: 10px; height: 35px;
+            position: absolute; top: 8px; left: 8px; right: 8px; height: 30px;
             background: #f1f2f6; border-radius: 50%;
             animation: boil 0.6s infinite alternate;
         }
@@ -89,23 +91,25 @@
         
         .bubble {
             position: absolute; background: rgba(255,255,255,0.8); border-radius: 50%;
+            width: 10px; height: 10px;
             animation: bubbleUp 1s infinite;
         }
         @keyframes bubbleUp { 
             0% { transform: translateY(0) scale(0.5); opacity: 0; } 
             50% { opacity: 1; }
-            100% { transform: translateY(-60px) scale(1.3); opacity: 0; }
+            100% { transform: translateY(-50px) scale(1.3); opacity: 0; }
         }
         .pot-label {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 40px; filter: drop-shadow(0 0 10px gold);
+            font-size: 35px; filter: drop-shadow(0 0 10px gold);
         }
 
         /* --- 5. 掉落食材 --- */
         .ingredient {
-            position: absolute; font-size: 45px; z-index: 8;
+            position: absolute; font-size: 40px; z-index: 8;
             cursor: pointer; animation: fall linear forwards;
             filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+            will-change: transform, top;
         }
         .ingredient.captured {
             transition: all 0.4s ease-in; animation: none !important; opacity: 0.8;
@@ -116,7 +120,7 @@
         }
 
         .click-fx {
-            position: absolute; font-weight: bold; font-size: 24px; color: var(--gold);
+            position: absolute; font-weight: bold; font-size: 20px; color: var(--gold);
             pointer-events: none; z-index: 20; animation: floatUp 0.8s forwards;
             text-shadow: 0 0 5px orange;
         }
@@ -125,24 +129,47 @@
             100% { transform: translateY(-80px) scale(2); opacity: 0; }
         }
 
-        /* --- 6. 胜利界面 --- */
+        /* --- 6. 胜利界面 (修复关键区) --- */
         .win-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95); z-index: 100;
+            position: fixed; 
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100vw; /* 使用vw确保宽度稳定 */
+            height: 100vh; /* 使用vh确保高度稳定 */
+            background: rgba(0,0,0,0.96); z-index: 9999; /* 提高z-index避免被遮挡 */
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none; transition: opacity 0.5s;
+            opacity: 0; pointer-events: none; 
+            transition: opacity 0.5s ease-out; /* 平缓的过渡动画 */
+            padding: 20px env(safe-area-inset-right) 20px env(safe-area-inset-left); /* 适配刘海屏 */
+            text-align: center;
+            touch-action: auto; /* 恢复按钮的触摸行为 */
         }
-        .win-screen.show { opacity: 1; pointer-events: auto; }
+        .win-screen.show { 
+            opacity: 1; 
+            pointer-events: auto; 
+            /* 防止滚动穿透 */
+            overflow: hidden;
+        }
         .win-title {
-            font-size: 3.5rem; color: var(--gold); margin: 20px 0;
+            font-size: clamp(2rem, 10vw, 3.5rem); 
+            color: var(--gold); margin: 15px 0;
             text-shadow: 0 0 20px var(--primary);
             animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        .win-btn {
-            padding: 15px 50px; font-size: 1.3rem; font-weight: bold;
-            background: var(--primary); color: white; border: none; border-radius: 50px;
-            box-shadow: 0 0 25px var(--primary); cursor: pointer;
+        .win-text {
+            color: white; margin-bottom: 40px; 
+            line-height: 1.8; font-size: clamp(1rem, 4vw, 1.2rem);
+            max-width: 90%;
         }
+        .win-btn {
+            padding: 12px 45px; font-size: 1.1rem; font-weight: bold;
+            background: var(--primary); color: white; border: none; border-radius: 50px;
+            box-shadow: 0 0 20px var(--primary); cursor: pointer;
+            transition: transform 0.2s;
+            touch-action: manipulation; /* 优化移动端按钮点击 */
+            -webkit-tap-highlight-color: transparent; /* 去除点击高亮 */
+        }
+        .win-btn:active { transform: scale(0.9); }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     </style>
 </head>
 <body>
@@ -177,25 +204,23 @@
     </div>
 
     <div class="win-screen" id="winScreen">
-        <div style="font-size: 100px; animation: pulse 1s infinite;">🏮</div>
+        <div style="font-size: 80px; margin-bottom: 10px;">🏮</div>
         <h1 class="win-title">冬至大吉！</h1>
-        <p style="color:white; margin-bottom: 40px; text-align: center; line-height: 1.8; font-size: 1.2rem; padding: 0 20px;">
+        <div class="win-text">
             恭喜！你已成为“冬至食神”<br>
             这锅满载福气的饺子请收好：<br>
             <span style="color: var(--gold);">吃掉忧愁，煮掉烦恼，余生皆是温暖。</span>
-        </p>
+        </div>
         <button class="win-btn" onclick="location.reload()">再煮一锅福气</button>
     </div>
 
     <script>
-        // --- 更多元化的祝福语库 ---
         const danmakuTexts = [
             "冬至大吉！", "饺子配酒，越喝越有", "汤圆圆圆，好运连连", "多吃饺子不冻耳朵", 
             "冬至阳生春又来", "又是温暖的一年", "加点醋，更好吃！", "祝你眉目舒展，顺问冬安", 
             "好香啊，流口水了", "福气进锅，烦恼拜拜", "健康长寿，财源滚滚", "这一锅我承包了", 
             "冬至快乐，全家幸福", "暖暖的，很贴心", "冬至快乐，万事顺遂", "冬至是北半球黑夜最长的一天",
-            "记得给爸妈打个电话", "吃完这碗，好运翻番", "财神爷也想吃饺子", "生活热气腾腾",
-            "冬至一到，春天就不远啦", "把快乐煮进锅里", "心想事成，岁岁平安", "最暖不过饺子香",
+            "把快乐煮进锅里", "心想事成，岁岁平安", "最暖不过饺子香",
             "冬至已至，幸福将至", "瑞雪兆丰年", "年终岁末，团圆万岁"
         ];
         
@@ -216,48 +241,44 @@
         const winScreen = document.getElementById('winScreen');
         const danmakuContainer = document.getElementById('danmakuContainer');
 
-        // --- 强化版弹幕系统 ---
+        // 弹幕系统
         function spawnDanmaku() {
-            if (!gameActive && score < maxScore) return; // 胜利后可以继续飘弹幕
+            if (!gameActive && score < maxScore) return; 
             const el = document.createElement('div');
             el.className = 'danmaku-item';
             el.innerText = danmakuTexts[Math.floor(Math.random() * danmakuTexts.length)];
-            
-            // 随机视觉属性
-            el.style.top = Math.random() * 70 + 5 + '%'; // 避开顶部和底部
-            el.style.fontSize = (Math.random() * 0.4 + 1.0) + 'rem';
+            el.style.top = Math.random() * 60 + 5 + '%'; 
+            el.style.fontSize = (Math.random() * 0.3 + 0.9) + 'rem';
             el.style.color = colors[Math.floor(Math.random() * colors.length)];
             el.style.opacity = Math.random() * 0.4 + 0.5;
-            
-            const duration = Math.random() * 4 + 4; // 4-8s 速度更快一点
+            const duration = Math.random() * 4 + 5; 
             el.style.animationDuration = duration + 's';
-            
             danmakuContainer.appendChild(el);
             setTimeout(() => el.remove(), duration * 1000);
         }
+        setInterval(spawnDanmaku, 800); 
 
-        // 提高生成密度：每 0.6 秒生成一条弹幕
-        setInterval(spawnDanmaku, 600); 
-
-        // --- 核心游戏逻辑 ---
+        // 核心游戏逻辑
         function spawnIngredient() {
             if (!gameActive) return;
-
             const el = document.createElement('div');
             el.className = 'ingredient';
             el.innerText = ingredients[Math.floor(Math.random() * ingredients.length)];
             el.style.left = (Math.random() * 80 + 10) + 'vw';
-            
             const duration = Math.random() * 1.5 + 2; 
             el.style.animationDuration = duration + 's';
 
             const handleCapture = (e) => {
+                if (!gameActive) return;
                 const clientX = e.touches ? e.touches[0].clientX : e.clientX;
                 const clientY = e.touches ? e.touches[0].clientY : e.clientY;
                 captureIngredient(el, clientX, clientY);
             };
 
-            el.addEventListener('touchstart', (e) => { e.preventDefault(); handleCapture(e); });
+            el.addEventListener('touchstart', (e) => { 
+                e.preventDefault(); 
+                handleCapture(e); 
+            }, { passive: false }); // 确保preventDefault生效
             el.addEventListener('mousedown', handleCapture);
 
             gameArea.appendChild(el);
@@ -267,12 +288,11 @@
         function captureIngredient(el, x, y) {
             if (el.classList.contains('captured')) return;
             el.classList.add('captured');
-
             showClickFx(x, y);
 
             const potRect = potContainer.getBoundingClientRect();
-            el.style.left = (potRect.left + potRect.width / 2) + 'px';
-            el.style.top = (potRect.top + 30) + 'px';
+            el.style.left = (potRect.left + potRect.width / 2 - 20) + 'px';
+            el.style.top = (potRect.top + 20) + 'px';
             el.style.transform = 'scale(0.2) rotate(360deg)';
             el.style.opacity = '0';
 
@@ -293,21 +313,17 @@
         function updateScore(add) {
             score += add;
             if (score > maxScore) score = maxScore;
-            
             scoreEl.innerText = score;
             const pct = (score / maxScore) * 100;
             progressBar.style.width = pct + '%';
 
-            // 升级文案
             if (pct < 30) levelLabel.innerText = "当前等级：厨房萌新";
             else if (pct < 60) levelLabel.innerText = "当前等级：面点师傅";
             else if (pct < 90) levelLabel.innerText = "当前等级：特级大厨";
             else levelLabel.innerText = "🏆 冬至食神 🏆";
 
-            // 动态难度
-            if (pct > 40 && spawnRate === 800) restartTimer(500);
-            if (pct > 80 && spawnRate === 500) restartTimer(300);
-
+            if (pct > 40 && spawnRate === 800) restartTimer(600);
+            if (pct > 80 && spawnRate === 600) restartTimer(400);
             if (score >= maxScore) gameWin();
         }
 
@@ -320,24 +336,39 @@
         function gameWin() {
             gameActive = false;
             clearInterval(spawnTimer);
+            // 清除屏幕上剩余的食材
+            document.querySelectorAll('.ingredient').forEach(i => i.remove());
+            
+            // 修复：先停止所有动画和交互，再显示胜利界面
             setTimeout(() => {
+                // 禁用页面触摸事件，防止弹窗抖动
+                document.body.style.touchAction = 'none';
                 winScreen.classList.add('show');
-                // 胜利撒花
-                for(let i=0; i<50; i++) {
-                    setTimeout(() => {
-                        const rx = Math.random() * window.innerWidth;
-                        const ry = Math.random() * window.innerHeight;
-                        showClickFx(rx, ry);
-                    }, i * 50);
-                }
+                
+                // 优化庆祝特效的执行时机，避免和弹窗动画冲突
+                setTimeout(() => {
+                    for(let i=0; i<30; i++) {
+                        setTimeout(() => {
+                            const rx = Math.random() * window.innerWidth;
+                            const ry = Math.random() * window.innerHeight;
+                            showClickFx(rx, ry);
+                        }, i * 100);
+                    }
+                }, 300); // 延迟执行特效，避免弹窗抖动
             }, 600);
         }
 
         // 初始化
         spawnTimer = setInterval(spawnIngredient, spawnRate);
-        // 初始弹幕填充
-        for(let i=0; i<8; i++) spawnDanmaku();
-
+        for(let i=0; i<6; i++) spawnDanmaku();
+        
+        // 适配移动端旋转屏幕的情况
+        window.addEventListener('resize', () => {
+            if (winScreen.classList.contains('show')) {
+                winScreen.style.width = '100vw';
+                winScreen.style.height = '100vh';
+            }
+        });
     </script>
 </body>
 </html>
