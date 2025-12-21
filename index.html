@@ -2,815 +2,342 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CSS核心知识讲解 - 选择器、盒子模型、弹性盒</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>冬至大厨挑战赛</title>
     <style>
-        /* 全局样式重置 */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Microsoft YaHei", "Simsun", sans-serif;
+        /* --- 1. 基础设定 --- */
+        :root {
+            --primary: #ff4757;
+            --secondary: #ffa502;
+            --gold: #feca57;
+            --bg: #2f3542;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+            font-family: "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif;
+            background: #2f3542;
         }
 
-        body {
-            background-color: #f5f5f5;
-            color: #333;
-            line-height: 1.6;
+        /* --- 2. 动态背景 --- */
+        .game-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #57606f 0%, #2f3542 100%);
+            z-index: 0;
         }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
+        /* 弹幕层 - 增加透明度和层级 */
+        .danmaku-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 60%;
+            pointer-events: none; overflow: hidden; z-index: 1;
         }
-
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-            padding: 30px 0;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        h1 {
-            color: #2c3e50;
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-
-        h2 {
-            color: #34495e;
-            font-size: 1.8rem;
-            margin: 30px 0 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #3498db;
-        }
-
-        h3 {
-            color: #2980b9;
-            font-size: 1.4rem;
-            margin: 20px 0 15px;
-        }
-
-        .section {
-            background-color: #fff;
-            border-radius: 8px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-
-        .example {
-            background-color: #f8f9fa;
-            border-radius: 6px;
-            padding: 20px;
-            margin: 15px 0;
-            border-left: 4px solid #3498db;
-        }
-
-        .code-block {
-            background-color: #2c3e50;
-            color: #ecf0f1;
-            border-radius: 6px;
-            padding: 15px;
-            margin: 10px 0;
-            font-family: "Consolas", monospace;
-            font-size: 0.95rem;
-            overflow-x: auto;
-        }
-
-        .demo-box {
-            margin: 20px 0;
-            padding: 20px;
-            border-radius: 6px;
-        }
-
-        /* 选择器示例样式 */
-        .selector-demo .element-selector {
-            color: #e74c3c;
+        .danmaku-item {
+            position: absolute; white-space: nowrap;
             font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            animation: drift linear forwards;
+        }
+        @keyframes drift { 
+            from { transform: translateX(100vw); } 
+            to { transform: translateX(-100%); } 
         }
 
-        .selector-demo .class-selector {
-            background-color: #f1c40f;
-            padding: 8px;
-            border-radius: 4px;
-        }
-
-        #id-selector {
-            border: 3px dashed #2ecc71;
-            padding: 10px;
-            margin: 10px 0;
-        }
-
-        .selector-demo .descendant-selector p {
-            color: #9b59b6;
-            font-style: italic;
-        }
-
-        .selector-demo .child-selector > span {
-            color: #1abc9c;
-            font-size: 1.2rem;
-        }
-
-        .selector-demo .adjacent-selector + p {
-            background-color: #e67e22;
-            color: white;
-            padding: 5px;
-        }
-
-        /* 属性选择器示例样式 */
-        .selector-demo [data-type] {
-            border: 2px solid #3498db;
-            padding: 8px;
-            margin: 5px 0;
-        }
-
-        .selector-demo [type="text"] {
-            background-color: #e3f2fd;
-            padding: 5px;
-            border: 1px solid #bbdefb;
-        }
-
-        .selector-demo [href$=".pdf"] {
-            color: #c62828;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .selector-demo [class^="prefix-"] {
-            background-color: #e8f5e9;
-            padding: 5px;
-        }
-
-        /* 盒子模型示例样式 */
-        .box-model-demo {
-            width: 300px;
-            height: 200px;
-            background-color: #3498db;
+        /* --- 3. 游戏主界面UI --- */
+        .ui-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10; pointer-events: none;
+            display: flex; flex-direction: column; justify-content: space-between;
             padding: 20px;
-            border: 5px solid #2980b9;
-            margin: 20px auto;
-            color: white;
-            border-radius: 6px;
+        }
+        .score-board {
+            background: rgba(0,0,0,0.7); padding: 10px 20px; border-radius: 30px;
+            color: #fff; display: inline-flex; align-items: center; gap: 10px;
+            border: 2px solid var(--secondary);
+            align-self: flex-start; pointer-events: auto;
+        }
+        .score-num { font-size: 1.5rem; color: var(--secondary); }
+        
+        .progress-container { width: 100%; margin-bottom: 30px; }
+        .progress-label { text-align: center; color: white; margin-bottom: 5px; text-shadow: 0 2px 4px #000; }
+        .progress-bar-bg {
+            width: 100%; height: 20px; background: #57606f; border-radius: 10px; 
+            overflow: hidden; border: 2px solid #fff;
+        }
+        .progress-bar-fill {
+            width: 0%; height: 100%; background: linear-gradient(90deg, #ff6b81, #ff4757);
+            transition: width 0.2s;
         }
 
-        .box-model-inner {
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255,255,255,0.8);
-            color: #2c3e50;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 4px;
+        /* --- 4. 核心元素：大锅 --- */
+        .pot-container {
+            position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%);
+            width: 220px; height: 160px; z-index: 5;
+            display: flex; justify-content: center; align-items: flex-end;
+        }
+        .pot-body {
+            width: 100%; height: 110px;
+            background: linear-gradient(135deg, #333 0%, #111 100%);
+            border-radius: 10px 10px 60px 60px;
+            border: 4px solid #555; position: relative;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+        .soup {
+            position: absolute; top: 10px; left: 10px; right: 10px; height: 35px;
+            background: #f1f2f6; border-radius: 50%;
+            animation: boil 0.6s infinite alternate;
+        }
+        @keyframes boil { from { transform: scaleY(1); } to { transform: scaleY(1.15); } }
+        
+        .bubble {
+            position: absolute; background: rgba(255,255,255,0.8); border-radius: 50%;
+            animation: bubbleUp 1s infinite;
+        }
+        @keyframes bubbleUp { 
+            0% { transform: translateY(0) scale(0.5); opacity: 0; } 
+            50% { opacity: 1; }
+            100% { transform: translateY(-60px) scale(1.3); opacity: 0; }
+        }
+        .pot-label {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 40px; filter: drop-shadow(0 0 10px gold);
         }
 
-        /* 弹性盒模型示例样式 */
-        .flex-container {
-            display: flex;
-            width: 100%;
-            height: 200px;
-            background-color: #f39c12;
-            border-radius: 6px;
-            margin: 15px 0;
-            padding: 10px;
+        /* --- 5. 掉落食材 --- */
+        .ingredient {
+            position: absolute; font-size: 45px; z-index: 8;
+            cursor: pointer; animation: fall linear forwards;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+        }
+        .ingredient.captured {
+            transition: all 0.4s ease-in; animation: none !important; opacity: 0.8;
+        }
+        @keyframes fall {
+            from { top: -60px; transform: rotate(0deg); }
+            to { top: 110vh; transform: rotate(720deg); }
         }
 
-        .flex-item {
-            background-color: #fff;
-            margin: 5px;
-            padding: 15px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
+        .click-fx {
+            position: absolute; font-weight: bold; font-size: 24px; color: var(--gold);
+            pointer-events: none; z-index: 20; animation: floatUp 0.8s forwards;
+            text-shadow: 0 0 5px orange;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-80px) scale(2); opacity: 0; }
         }
 
-        .flex-direction-row {
-            flex-direction: row;
+        /* --- 6. 胜利界面 --- */
+        .win-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.5s;
         }
-
-        .flex-direction-column {
-            flex-direction: column;
+        .win-screen.show { opacity: 1; pointer-events: auto; }
+        .win-title {
+            font-size: 3.5rem; color: var(--gold); margin: 20px 0;
+            text-shadow: 0 0 20px var(--primary);
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-
-        .justify-center {
-            justify-content: center;
-        }
-
-        .align-center {
-            align-items: center;
-        }
-
-        .flex-1 {
-            flex: 1;
-        }
-
-        .flex-2 {
-            flex: 2;
-        }
-
-        /* 标签页样式 */
-        .tabs {
-            display: flex;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #ddd;
-            flex-wrap: wrap;
-        }
-
-        .tab {
-            padding: 10px 20px;
-            cursor: pointer;
-            border: none;
-            background: none;
-            font-size: 1rem;
-            font-weight: 500;
-            color: #7f8c8d;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s ease;
-        }
-
-        .tab.active {
-            color: #3498db;
-            border-bottom: 3px solid #3498db;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 50px;
-            padding: 20px;
-            color: #7f8c8d;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        .win-btn {
+            padding: 15px 50px; font-size: 1.3rem; font-weight: bold;
+            background: var(--primary); color: white; border: none; border-radius: 50px;
+            box-shadow: 0 0 25px var(--primary); cursor: pointer;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>CSS核心知识详解</h1>
-            <p>选择器、盒子模型、弹性盒模型实战教程</p>
-        </header>
 
-        <!-- 选择器部分 -->
-        <section class="section">
-            <h2>一、CSS选择器</h2>
-            <p>选择器是CSS的核心，用于选择需要设置样式的HTML元素。以下是常用选择器的详细示例：</p>
+    <div class="game-bg"></div>
+    <div class="danmaku-container" id="danmakuContainer"></div>
 
-            <div class="tabs">
-                <button class="tab active" onclick="switchTab('element-selector')">元素选择器</button>
-                <button class="tab" onclick="switchTab('class-selector')">类选择器</button>
-                <button class="tab" onclick="switchTab('id-selector')">ID选择器</button>
-                <button class="tab" onclick="switchTab('relation-selector')">关系选择器</button>
-                <button class="tab" onclick="switchTab('attribute-selector')">属性选择器</button>
+    <div class="ui-layer">
+        <div class="score-board">
+            <span>🔥 饺子热度:</span>
+            <span class="score-num" id="score">0</span>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-label" id="levelLabel">当前等级：厨房萌新</div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
             </div>
+        </div>
+    </div>
 
-            <!-- 元素选择器 -->
-            <div id="element-selector" class="tab-content active">
-                <h3>1. 元素选择器（标签选择器）</h3>
-                <p>选择页面上所有指定类型的HTML元素，用于定义元素的共性样式。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* CSS代码 */
-p {
-    color: #e74c3c;
-    font-weight: bold;
-}
+    <div id="gameArea"></div>
 
-/* HTML代码 */
-&lt;p&gt;这是元素选择器的示例文本&lt;/p&gt;</pre>
-                    </div>
+    <div class="pot-container">
+        <div class="bubble" style="left: 20%; animation-delay: 0s;"></div>
+        <div class="bubble" style="left: 45%; animation-delay: 0.2s;"></div>
+        <div class="bubble" style="left: 75%; animation-delay: 0.5s;"></div>
+        <div class="pot-body">
+            <div class="soup"></div>
+            <div class="pot-label">🥟</div>
+        </div>
+    </div>
 
-                    <h4>效果演示：</h4>
-                    <div class="demo-box selector-demo">
-                        <p class="element-selector">这是元素选择器的示例文本</p>
-                        <p class="element-selector">所有p标签都会应用这个样式</p>
-                    </div>
-
-                    <p><strong>特点：</strong>选择所有指定标签，无法单独设置某个元素的个性样式</p>
-                </div>
-            </div>
-
-            <!-- 类选择器 -->
-            <div id="class-selector" class="tab-content">
-                <h3>2. 类选择器</h3>
-                <p>用圆点（.）定义，可灵活应用于多个不同类型的元素，支持一个元素使用多个类。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* CSS代码 */
-.class-selector {
-    background-color: #f1c40f;
-    padding: 8px;
-    border-radius: 4px;
-}
-
-/* HTML代码 */
-&lt;span class="class-selector"&gt;类选择器示例1&lt;/span&gt;
-&lt;p class="class-selector"&gt;类选择器示例2&lt;/p&gt;</pre>
-                    </div>
-
-                    <h4>效果演示：</h4>
-                    <div class="demo-box selector-demo">
-                        <span class="class-selector">类选择器示例1</span>
-                        <p class="class-selector">类选择器示例2</p>
-                        <div class="class-selector">类选择器示例3</div>
-                    </div>
-
-                    <p><strong>特点：</strong>灵活通用，可被多种标签使用，一个元素可添加多个类（空格分隔）</p>
-                </div>
-            </div>
-
-            <!-- ID选择器 -->
-            <div id="id-selector" class="tab-content">
-                <h3>3. ID选择器</h3>
-                <p>用井号（#）定义，针对特定元素使用，一个ID在页面中只能使用一次。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* CSS代码 */
-#id-selector {
-    border: 3px dashed #2ecc71;
-    padding: 10px;
-    margin: 10px 0;
-}
-
-/* HTML代码 */
-&lt;div id="id-selector"&gt;ID选择器示例&lt;/div&gt;</pre>
-                    </div>
-
-                    <h4>效果演示：</h4>
-                    <div class="demo-box selector-demo">
-                        <div id="id-selector">ID选择器示例（页面中唯一）</div>
-                    </div>
-
-                    <p><strong>特点：</strong>唯一性，一个ID只能对应一个元素，权重高于类选择器</p>
-                </div>
-            </div>
-
-            <!-- 关系选择器 -->
-            <div id="relation-selector" class="tab-content">
-                <h3>4. 关系选择器</h3>
-                <p>包括后代选择器、子代选择器、相邻兄弟选择器等，用于选择具有特定关系的元素。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* CSS代码 */
-/* 后代选择器 */
-.descendant-selector p {
-    color: #9b59b6;
-    font-style: italic;
-}
-
-/* 子代选择器 */
-.child-selector &gt; span {
-    color: #1abc9c;
-    font-size: 1.2rem;
-}
-
-/* 相邻兄弟选择器 */
-.adjacent-selector + p {
-    background-color: #e67e22;
-    color: white;
-    padding: 5px;
-}
-
-/* HTML代码 */
-&lt;div class="descendant-selector"&gt;
-  &lt;p&gt;后代选择器示例（子元素）&lt;/p&gt;
-  &lt;div&gt;&lt;p&gt;后代选择器示例（孙元素）&lt;/p&gt;&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class="child-selector"&gt;
-  &lt;span&gt;子代选择器示例（直接子元素）&lt;/span&gt;
-  &lt;div&gt;&lt;span&gt;非直接子元素（不生效）&lt;/span&gt;&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;h4 class="adjacent-selector"&gt;相邻兄弟选择器触发元素&lt;/h4&gt;
-&lt;p&gt;相邻兄弟选择器生效元素&lt;/p&gt;</pre>
-                    </div>
-
-                    <h4>效果演示：</h4>
-                    <div class="demo-box selector-demo">
-                        <div class="descendant-selector">
-                            <p>后代选择器示例（子元素）</p>
-                            <div><p>后代选择器示例（孙元素）</p></div>
-                        </div>
-
-                        <div class="child-selector">
-                            <span>子代选择器示例（直接子元素）</span>
-                            <div><span>非直接子元素（不生效）</span></div>
-                        </div>
-
-                        <h4 class="adjacent-selector">相邻兄弟选择器触发元素</h4>
-                        <p>相邻兄弟选择器生效元素</p>
-                        <p>非相邻兄弟（不生效）</p>
-                    </div>
-
-                    <p><strong>选择器优先级：</strong>内联样式（1000） > ID选择器（100） > 类选择器（10） > 元素选择器（1）</p>
-                </div>
-            </div>
-
-            <!-- 属性选择器 -->
-            <div id="attribute-selector" class="tab-content">
-                <h3>5. 属性选择器</h3>
-                <p>通过HTML元素的属性或属性值来选择元素，提供了强大的选择能力，尤其适合表单元素和自定义数据属性。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* CSS代码 */
-/* 1. 选择所有具有data-type属性的元素 */
-[data-type] {
-    border: 2px solid #3498db;
-    padding: 8px;
-    margin: 5px 0;
-}
-
-/* 2. 选择type属性值为"text"的元素 */
-[type="text"] {
-    background-color: #e3f2fd;
-    padding: 5px;
-    border: 1px solid #bbdefb;
-}
-
-/* 3. 选择href属性值以".pdf"结尾的元素 */
-[href$=".pdf"] {
-    color: #c62828;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-/* 4. 选择class属性值以"prefix-"开头的元素 */
-[class^="prefix-"] {
-    background-color: #e8f5e9;
-    padding: 5px;
-}</pre>
-                    </div>
-
-                    <h4>效果演示：</h4>
-                    <div class="demo-box selector-demo">
-                        <div data-type="example">具有data-type属性的元素</div>
-                        <div data-type="demo">另一个具有data-type属性的元素</div>
-                        
-                        <br>
-                        
-                        <input type="text" value="type为text的输入框">
-                        <input type="password" value="type为password的输入框" style="margin-left: 10px;">
-                        
-                        <br><br>
-                        
-                        <a href="document.pdf">PDF文档（href以.pdf结尾）</a><br>
-                        <a href="image.jpg">图片文件（href不以.pdf结尾）</a>
-                        
-                        <br><br>
-                        
-                        <div class="prefix-one">class以prefix-开头的元素1</div>
-                        <div class="prefix-two">class以prefix-开头的元素2</div>
-                        <div class="normal-class">class不以prefix-开头的元素</div>
-                    </div>
-
-                    <p><strong>常用属性选择器语法：</strong></p>
-                    <ul>
-                        <li><code>[attribute]</code>：选择所有具有指定属性的元素</li>
-                        <li><code>[attribute="value"]</code>：选择属性值等于指定值的元素</li>
-                        <li><code>[attribute^="value"]</code>：选择属性值以指定值开头的元素</li>
-                        <li><code>[attribute$="value"]</code>：选择属性值以指定值结尾的元素</li>
-                        <li><code>[attribute*="value"]</code>：选择属性值包含指定值的元素</li>
-                        <li><code>[attribute~="value"]</code>：选择属性值包含指定词汇的元素（词汇以空格分隔）</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- 盒子模型部分 -->
-        <section class="section">
-            <h2>二、CSS盒子模型</h2>
-            <p>所有HTML元素都可以看作盒子，包括：外边距（margin）、边框（border）、内边距（padding）和内容（content）。</p>
-
-            <div class="example">
-                <h3>盒子模型结构示意图：</h3>
-                <div class="code-block">
-<pre>盒子总宽度 = width + padding-left + padding-right + border-left + border-right + margin-left + margin-right
-盒子总高度 = height + padding-top + padding-bottom + border-top + border-bottom + margin-top + margin-bottom</pre>
-                </div>
-
-                <h4>代码示例：</h4>
-                <div class="code-block">
-<pre>/* CSS代码 */
-.box-model-demo {
-    width: 300px;
-    height: 200px;
-    background-color: #3498db;
-    padding: 20px; /* 内边距：上下左右各20px */
-    border: 5px solid #2980b9; /* 边框：5px实线 */
-    margin: 20px auto; /* 外边距：上下20px，左右自动居中 */
-    color: white;
-}
-
-.box-model-inner {
-    width: 100%;
-    height: 100%;
-    background-color: rgba(255,255,255,0.8);
-    color: #2c3e50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* HTML代码 */
-&lt;div class="box-model-demo"&gt;
-    边框（border:5px）
-    &lt;div class="box-model-inner"&gt;
-        内容区域（content）
-        &lt;br&gt;内边距（padding:20px）
-    &lt;/div&gt;
-&lt;/div&gt;</pre>
-                </div>
-
-                <h4>效果演示：</h4>
-                <div class="demo-box">
-                    <div class="box-model-demo">
-                        边框（border:5px）
-                        <div class="box-model-inner">
-                            内容区域（content）<br>
-                            内边距（padding:20px）
-                        </div>
-                    </div>
-                </div>
-
-                <div class="code-block">
-<pre>/* 计算说明 */
-实际占用宽度 = 300px（width） + 20px*2（padding） + 5px*2（border） = 350px
-外边距（margin）是盒子外部的空间，不计算在盒子本身尺寸内</pre>
-                </div>
-
-                <p><strong>box-sizing属性：</strong></p>
-                <ul>
-                    <li><code>content-box</code>（默认）：width和height仅包含内容区域</li>
-                    <li><code>border-box</code>：width和height包含内容、内边距和边框</li>
-                </ul>
-            </div>
-        </section>
-
-        <!-- 弹性盒模型部分 -->
-        <section class="section">
-            <h2>三、CSS弹性盒模型（Flexbox）</h2>
-            <p>弹性盒是一种灵活的布局模式，用于在容器中对其子元素进行排列、对齐和分配空间。</p>
-
-            <div class="tabs">
-                <button class="tab active" onclick="switchFlexTab('flex-basic')">基本用法</button>
-                <button class="tab" onclick="switchFlexTab('flex-direction')">排列方向</button>
-                <button class="tab" onclick="switchFlexTab('flex-align')">对齐方式</button>
-                <button class="tab" onclick="switchFlexTab('flex-grow')">空间分配</button>
-            </div>
-
-            <!-- 弹性盒基本用法 -->
-            <div id="flex-basic" class="flex-tab-content active">
-                <h3>1. 弹性盒基本结构</h3>
-                <p>通过设置<code>display: flex</code>将元素变为弹性容器，其直接子元素成为弹性项。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* CSS代码 */
-.flex-container {
-    display: flex; /* 开启弹性盒 */
-    width: 100%;
-    height: 200px;
-    background-color: #f39c12;
-    padding: 10px;
-}
-
-.flex-item {
-    background-color: #fff;
-    margin: 5px;
-    padding: 15px;
-}
-
-/* HTML代码 */
-&lt;div class="flex-container"&gt;
-    &lt;div class="flex-item"&gt;弹性项1&lt;/div&gt;
-    &lt;div class="flex-item"&gt;弹性项2&lt;/div&gt;
-    &lt;div class="flex-item"&gt;弹性项3&lt;/div&gt;
-&lt;/div&gt;</pre>
-                    </div>
-
-                    <h4>效果演示：</h4>
-                    <div class="demo-box">
-                        <div class="flex-container">
-                            <div class="flex-item">弹性项1</div>
-                            <div class="flex-item">弹性项2</div>
-                            <div class="flex-item">弹性项3</div>
-                        </div>
-                    </div>
-
-                    <p><strong>特点：</strong></p>
-                    <ul>
-                        <li>弹性项默认水平排列（row方向）</li>
-                        <li>弹性项会自动填充容器高度（默认align-items: stretch）</li>
-                        <li>容器宽度不足时，弹性项会自动收缩</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- 弹性盒排列方向 -->
-            <div id="flex-direction" class="flex-tab-content">
-                <h3>2. 弹性项排列方向（flex-direction）</h3>
-                <p>控制弹性项的排列方向，支持水平和垂直排列。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* 垂直排列示例 */
-.flex-container.column {
-    flex-direction: column; /* 垂直排列 */
-}
-
-/* HTML代码 */
-&lt;div class="flex-container column"&gt;
-    &lt;div class="flex-item"&gt;垂直项1&lt;/div&gt;
-    &lt;div class="flex-item"&gt;垂直项2&lt;/div&gt;
-    &lt;div class="flex-item"&gt;垂直项3&lt;/div&gt;
-&lt;/div&gt;</pre>
-                    </div>
-
-                    <h4>效果演示：</h4>
-                    <div class="demo-box">
-                        <h4>水平排列（默认 flex-direction: row）：</h4>
-                        <div class="flex-container flex-direction-row">
-                            <div class="flex-item">水平项1</div>
-                            <div class="flex-item">水平项2</div>
-                            <div class="flex-item">水平项3</div>
-                        </div>
-
-                        <h4 style="margin-top: 20px;">垂直排列（flex-direction: column）：</h4>
-                        <div class="flex-container flex-direction-column">
-                            <div class="flex-item">垂直项1</div>
-                            <div class="flex-item">垂直项2</div>
-                            <div class="flex-item">垂直项3</div>
-                        </div>
-                    </div>
-
-                    <p><strong>flex-direction取值：</strong></p>
-                    <ul>
-                        <li><code>row</code>：水平从左到右（默认）</li>
-                        <li><code>row-reverse</code>：水平从右到左</li>
-                        <li><code>column</code>：垂直从上到下</li>
-                        <li><code>column-reverse</code>：垂直从下到上</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- 弹性盒对齐方式 -->
-            <div id="flex-align" class="flex-tab-content">
-                <h3>3. 弹性项对齐方式</h3>
-                <p>通过<code>justify-content</code>（主轴对齐）和<code>align-items</code>（侧轴对齐）控制对齐。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* 居中对齐示例 */
-.flex-container.center {
-    justify-content: center; /* 主轴居中 */
-    align-items: center; /* 侧轴居中 */
-}
-
-/* HTML代码 */
-&lt;div class="flex-container center"&gt;
-    &lt;div class="flex-item"&gt;居中项1&lt;/div&gt;
-    &lt;div class="flex-item"&gt;居中项2&lt;/div&gt;
-&lt;/div&gt;</pre>
-                    </div>
-
-                    <h4>效果演示：</h4>
-                    <div class="demo-box">
-                        <h4>居中对齐（justify-content: center + align-items: center）：</h4>
-                        <div class="flex-container justify-center align-center">
-                            <div class="flex-item">居中项1</div>
-                            <div class="flex-item">居中项2</div>
-                        </div>
-
-                        <h4 style="margin-top: 20px;">右对齐（justify-content: flex-end）：</h4>
-                        <div class="flex-container" style="justify-content: flex-end;">
-                            <div class="flex-item">右对齐项1</div>
-                            <div class="flex-item">右对齐项2</div>
-                        </div>
-                    </div>
-
-                    <p><strong>常用对齐属性：</strong></p>
-                    <ul>
-                        <li><code>justify-content</code>：flex-start（默认）、center、flex-end、space-between、space-around</li>
-                        <li><code>align-items</code>：stretch（默认）、center、flex-start、flex-end</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- 弹性盒空间分配 -->
-            <div id="flex-grow" class="flex-tab-content">
-                <h3>4. 弹性项空间分配（flex-grow）</h3>
-                <p>通过<code>flex</code>属性设置弹性项的扩展比例，分配容器剩余空间。</p>
-                
-                <div class="example">
-                    <h4>代码示例：</h4>
-                    <div class="code-block">
-<pre>/* 空间分配示例 */
-.flex-item.grow-1 { flex: 1; } /* 占1份 */
-.flex-item.grow-2 { flex: 2; } /* 占2份 */
-
-/* HTML代码 */
-&lt;div class="flex-container"&gt;
-    &lt;div class="flex-item grow-1"&gt;1份空间&lt;/div&gt;
-    &lt;div class="flex-item grow-2"&gt;2份空间&lt;/div&gt;
-    &lt;div class="flex-item grow-1"&gt;1份空间&lt;/div&gt;
-&lt;/div&gt;</pre>
-                    </div>
-
-                    <h4>效果演示：</h4>
-                    <div class="demo-box">
-                        <div class="flex-container">
-                            <div class="flex-item flex-1">1份空间</div>
-                            <div class="flex-item flex-2">2份空间</div>
-                            <div class="flex-item flex-1">1份空间</div>
-                        </div>
-                    </div>
-
-                    <p><strong>flex属性说明：</strong></p>
-                    <ul>
-                        <li>默认值为0，即不分配剩余空间</li>
-                        <li>数值表示扩展比例，总比例为各弹性项数值之和</li>
-                        <li>例如：flex:1、flex:2、flex:1，总比例为4，分别占1/4、2/4、1/4空间</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <footer>
-            <p>CSS核心知识讲解 &copy; 2024 | 基于HTML、CSS、JavaScript实现</p>
-        </footer>
+    <div class="win-screen" id="winScreen">
+        <div style="font-size: 100px; animation: pulse 1s infinite;">🏮</div>
+        <h1 class="win-title">冬至大吉！</h1>
+        <p style="color:white; margin-bottom: 40px; text-align: center; line-height: 1.8; font-size: 1.2rem; padding: 0 20px;">
+            恭喜！你已成为“冬至食神”<br>
+            这锅满载福气的饺子请收好：<br>
+            <span style="color: var(--gold);">吃掉忧愁，煮掉烦恼，余生皆是温暖。</span>
+        </p>
+        <button class="win-btn" onclick="location.reload()">再煮一锅福气</button>
     </div>
 
     <script>
-        // 选择器标签切换
-        function switchTab(tabId) {
-            // 隐藏所有标签内容
-            const tabContents = document.getElementsByClassName('tab-content');
-            for (let i = 0; i < tabContents.length; i++) {
-                tabContents[i].classList.remove('active');
-            }
+        // --- 更多元化的祝福语库 ---
+        const danmakuTexts = [
+            "冬至大吉！", "饺子配酒，越喝越有", "汤圆圆圆，好运连连", "多吃饺子不冻耳朵", 
+            "冬至阳生春又来", "又是温暖的一年", "加点醋，更好吃！", "祝你眉目舒展，顺问冬安", 
+            "好香啊，流口水了", "福气进锅，烦恼拜拜", "健康长寿，财源滚滚", "这一锅我承包了", 
+            "冬至快乐，全家幸福", "暖暖的，很贴心", "冬至快乐，万事顺遂", "冬至是北半球黑夜最长的一天",
+            "记得给爸妈打个电话", "吃完这碗，好运翻番", "财神爷也想吃饺子", "生活热气腾腾",
+            "冬至一到，春天就不远啦", "把快乐煮进锅里", "心想事成，岁岁平安", "最暖不过饺子香",
+            "冬至已至，幸福将至", "瑞雪兆丰年", "年终岁末，团圆万岁"
+        ];
+        
+        const colors = ['#ffffff', '#fffa65', '#ffaf40', '#ff4d4d', '#7bed9f'];
+        const ingredients = ['🥟', '🍢', '🥬', '🍄', '🥩', '🌶️', '🍥', '🌽'];
+        
+        let score = 0;
+        const maxScore = 100;
+        let gameActive = true;
+        let spawnRate = 800;
+        let spawnTimer;
+
+        const scoreEl = document.getElementById('score');
+        const progressBar = document.getElementById('progressBar');
+        const levelLabel = document.getElementById('levelLabel');
+        const gameArea = document.getElementById('gameArea');
+        const potContainer = document.querySelector('.pot-container');
+        const winScreen = document.getElementById('winScreen');
+        const danmakuContainer = document.getElementById('danmakuContainer');
+
+        // --- 强化版弹幕系统 ---
+        function spawnDanmaku() {
+            if (!gameActive && score < maxScore) return; // 胜利后可以继续飘弹幕
+            const el = document.createElement('div');
+            el.className = 'danmaku-item';
+            el.innerText = danmakuTexts[Math.floor(Math.random() * danmakuTexts.length)];
             
-            // 移除所有标签的active类
-            const tabs = document.getElementsByClassName('tab');
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove('active');
-            }
+            // 随机视觉属性
+            el.style.top = Math.random() * 70 + 5 + '%'; // 避开顶部和底部
+            el.style.fontSize = (Math.random() * 0.4 + 1.0) + 'rem';
+            el.style.color = colors[Math.floor(Math.random() * colors.length)];
+            el.style.opacity = Math.random() * 0.4 + 0.5;
             
-            // 显示当前标签内容和激活标签
-            document.getElementById(tabId).classList.add('active');
-            event.currentTarget.classList.add('active');
+            const duration = Math.random() * 4 + 4; // 4-8s 速度更快一点
+            el.style.animationDuration = duration + 's';
+            
+            danmakuContainer.appendChild(el);
+            setTimeout(() => el.remove(), duration * 1000);
         }
 
-        // 弹性盒标签切换
-        function switchFlexTab(tabId) {
-            // 隐藏所有标签内容
-            const tabContents = document.getElementsByClassName('flex-tab-content');
-            for (let i = 0; i < tabContents.length; i++) {
-                tabContents[i].classList.remove('active');
-            }
+        // 提高生成密度：每 0.6 秒生成一条弹幕
+        setInterval(spawnDanmaku, 600); 
+
+        // --- 核心游戏逻辑 ---
+        function spawnIngredient() {
+            if (!gameActive) return;
+
+            const el = document.createElement('div');
+            el.className = 'ingredient';
+            el.innerText = ingredients[Math.floor(Math.random() * ingredients.length)];
+            el.style.left = (Math.random() * 80 + 10) + 'vw';
             
-            // 移除所有标签的active类
-            const tabs = document.querySelectorAll('.section:nth-child(4) .tab');
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove('active');
-            }
-            
-            // 显示当前标签内容和激活标签
-            document.getElementById(tabId).classList.add('active');
-            event.currentTarget.classList.add('active');
+            const duration = Math.random() * 1.5 + 2; 
+            el.style.animationDuration = duration + 's';
+
+            const handleCapture = (e) => {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                captureIngredient(el, clientX, clientY);
+            };
+
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); handleCapture(e); });
+            el.addEventListener('mousedown', handleCapture);
+
+            gameArea.appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.remove(); }, duration * 1000);
         }
 
-        // 页面加载完成后初始化
-        window.onload = function() {
-            console.log('CSS核心知识讲解页面加载完成');
-        };
+        function captureIngredient(el, x, y) {
+            if (el.classList.contains('captured')) return;
+            el.classList.add('captured');
+
+            showClickFx(x, y);
+
+            const potRect = potContainer.getBoundingClientRect();
+            el.style.left = (potRect.left + potRect.width / 2) + 'px';
+            el.style.top = (potRect.top + 30) + 'px';
+            el.style.transform = 'scale(0.2) rotate(360deg)';
+            el.style.opacity = '0';
+
+            updateScore(5);
+            setTimeout(() => el.remove(), 400);
+        }
+
+        function showClickFx(x, y) {
+            const fx = document.createElement('div');
+            fx.className = 'click-fx';
+            fx.innerText = "+🔥";
+            fx.style.left = x + 'px';
+            fx.style.top = y + 'px';
+            document.body.appendChild(fx);
+            setTimeout(() => fx.remove(), 800);
+        }
+
+        function updateScore(add) {
+            score += add;
+            if (score > maxScore) score = maxScore;
+            
+            scoreEl.innerText = score;
+            const pct = (score / maxScore) * 100;
+            progressBar.style.width = pct + '%';
+
+            // 升级文案
+            if (pct < 30) levelLabel.innerText = "当前等级：厨房萌新";
+            else if (pct < 60) levelLabel.innerText = "当前等级：面点师傅";
+            else if (pct < 90) levelLabel.innerText = "当前等级：特级大厨";
+            else levelLabel.innerText = "🏆 冬至食神 🏆";
+
+            // 动态难度
+            if (pct > 40 && spawnRate === 800) restartTimer(500);
+            if (pct > 80 && spawnRate === 500) restartTimer(300);
+
+            if (score >= maxScore) gameWin();
+        }
+
+        function restartTimer(newRate) {
+            clearInterval(spawnTimer);
+            spawnRate = newRate;
+            spawnTimer = setInterval(spawnIngredient, spawnRate);
+        }
+
+        function gameWin() {
+            gameActive = false;
+            clearInterval(spawnTimer);
+            setTimeout(() => {
+                winScreen.classList.add('show');
+                // 胜利撒花
+                for(let i=0; i<50; i++) {
+                    setTimeout(() => {
+                        const rx = Math.random() * window.innerWidth;
+                        const ry = Math.random() * window.innerHeight;
+                        showClickFx(rx, ry);
+                    }, i * 50);
+                }
+            }, 600);
+        }
+
+        // 初始化
+        spawnTimer = setInterval(spawnIngredient, spawnRate);
+        // 初始弹幕填充
+        for(let i=0; i<8; i++) spawnDanmaku();
+
     </script>
 </body>
 </html>
