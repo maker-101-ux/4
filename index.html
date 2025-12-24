@@ -1,374 +1,656 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>冬至大厨挑战赛</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magical Holiday Experience</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Times+New_Roman&display=swap" rel="stylesheet">
+
     <style>
-        /* --- 1. 基础设定 --- */
         :root {
-            --primary: #ff4757;
-            --secondary: #ffa502;
-            --gold: #feca57;
-            --bg: #2f3542;
-        }
-        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-        body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-            font-family: "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif;
-            background: #2f3542;
-            position: fixed; 
-            touch-action: none; /* 禁止移动端默认触摸行为 */
+            --c-gold: #d4af37;
+            --c-cream: #fceea7;
+            --c-black: #000000;
         }
 
-        /* --- 2. 动态背景 --- */
-        .game-bg {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle, #57606f 0%, #2f3542 100%);
-            z-index: 0;
-        }
-        .danmaku-container {
-            position: absolute; top: 0; left: 0; width: 100%; height: 60%;
-            pointer-events: none; overflow: hidden; z-index: 1;
-        }
-        .danmaku-item {
-            position: absolute; white-space: nowrap;
-            font-weight: bold;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-            animation: drift linear forwards;
-        }
-        @keyframes drift { 
-            from { transform: translateX(100vw); } 
-            to { transform: translateX(-100%); } 
-        }
-
-        /* --- 3. 游戏主界面UI --- */
-        .ui-layer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 10; pointer-events: none;
-            display: flex; flex-direction: column; justify-content: space-between;
-            padding: 20px;
-        }
-        .score-board {
-            background: rgba(0,0,0,0.7); padding: 8px 15px; border-radius: 30px;
-            color: #fff; display: inline-flex; align-items: center; gap: 8px;
-            border: 2px solid var(--secondary);
-            align-self: flex-start; pointer-events: auto;
-            font-size: 0.9rem;
-        }
-        .score-num { font-size: 1.2rem; color: var(--secondary); font-weight: bold; }
-        
-        .progress-container { width: 100%; margin-bottom: env(safe-area-inset-bottom, 20px); }
-        .progress-label { text-align: center; color: white; margin-bottom: 5px; text-shadow: 0 2px 4px #000; font-size: 0.9rem; }
-        .progress-bar-bg {
-            width: 100%; height: 16px; background: #57606f; border-radius: 10px; 
-            overflow: hidden; border: 2px solid #fff;
-        }
-        .progress-bar-fill {
-            width: 0%; height: 100%; background: linear-gradient(90deg, #ff6b81, #ff4757);
-            transition: width 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        /* --- 4. 核心元素：大锅 --- */
-        .pot-container {
-            position: absolute; bottom: 15%; left: 50%; transform: translateX(-50%);
-            width: 180px; height: 130px; z-index: 5;
-            display: flex; justify-content: center; align-items: flex-end;
-        }
-        .pot-body {
-            width: 100%; height: 90px;
-            background: linear-gradient(135deg, #333 0%, #111 100%);
-            border-radius: 10px 10px 60px 60px;
-            border: 4px solid #555; position: relative;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
-        }
-        .soup {
-            position: absolute; top: 8px; left: 8px; right: 8px; height: 30px;
-            background: #f1f2f6; border-radius: 50%;
-            animation: boil 0.6s infinite alternate;
-        }
-        @keyframes boil { from { transform: scaleY(1); } to { transform: scaleY(1.15); } }
-        
-        .bubble {
-            position: absolute; background: rgba(255,255,255,0.8); border-radius: 50%;
-            width: 10px; height: 10px;
-            animation: bubbleUp 1s infinite;
-        }
-        @keyframes bubbleUp { 
-            0% { transform: translateY(0) scale(0.5); opacity: 0; } 
-            50% { opacity: 1; }
-            100% { transform: translateY(-50px) scale(1.3); opacity: 0; }
-        }
-        .pot-label {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 35px; filter: drop-shadow(0 0 10px gold);
-        }
-
-        /* --- 5. 掉落食材 --- */
-        .ingredient {
-            position: absolute; font-size: 40px; z-index: 8;
-            cursor: pointer; animation: fall linear forwards;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
-            will-change: transform, top;
-        }
-        .ingredient.captured {
-            transition: all 0.4s ease-in; animation: none !important; opacity: 0.8;
-        }
-        @keyframes fall {
-            from { top: -60px; transform: rotate(0deg); }
-            to { top: 110vh; transform: rotate(720deg); }
-        }
-
-        .click-fx {
-            position: absolute; font-weight: bold; font-size: 20px; color: var(--gold);
-            pointer-events: none; z-index: 20; animation: floatUp 0.8s forwards;
-            text-shadow: 0 0 5px orange;
-        }
-        @keyframes floatUp {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-80px) scale(2); opacity: 0; }
-        }
-
-        /* --- 6. 胜利界面 (修复关键区) --- */
-        .win-screen {
-            position: fixed; 
-            top: 0; left: 0; right: 0; bottom: 0;
-            width: 100vw; /* 使用vw确保宽度稳定 */
-            height: 100vh; /* 使用vh确保高度稳定 */
-            background: rgba(0,0,0,0.96); z-index: 9999; /* 提高z-index避免被遮挡 */
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none; 
-            transition: opacity 0.5s ease-out; /* 平缓的过渡动画 */
-            padding: 20px env(safe-area-inset-right) 20px env(safe-area-inset-left); /* 适配刘海屏 */
-            text-align: center;
-            touch-action: auto; /* 恢复按钮的触摸行为 */
-        }
-        .win-screen.show { 
-            opacity: 1; 
-            pointer-events: auto; 
-            /* 防止滚动穿透 */
+        body {
+            margin: 0;
             overflow: hidden;
+            background-color: var(--c-black);
+            font-family: 'Times New Roman', serif;
+            user-select: none;
         }
-        .win-title {
-            font-size: clamp(2rem, 10vw, 3.5rem); 
-            color: var(--gold); margin: 15px 0;
-            text-shadow: 0 0 20px var(--primary);
-            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        /* UI Overlay */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            transition: opacity 0.5s ease;
         }
-        .win-text {
-            color: white; margin-bottom: 40px; 
-            line-height: 1.8; font-size: clamp(1rem, 4vw, 1.2rem);
-            max-width: 90%;
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 56px;
+            text-align: center;
+            margin-top: 30px;
+            background: linear-gradient(to bottom, #ffffff, var(--c-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            letter-spacing: 2px;
         }
-        .win-btn {
-            padding: 12px 45px; font-size: 1.1rem; font-weight: bold;
-            background: var(--primary); color: white; border: none; border-radius: 50px;
-            box-shadow: 0 0 20px var(--primary); cursor: pointer;
-            transition: transform 0.2s;
-            touch-action: manipulation; /* 优化移动端按钮点击 */
-            -webkit-tap-highlight-color: transparent; /* 去除点击高亮 */
+
+        .upload-wrapper {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            pointer-events: auto;
         }
-        .win-btn:active { transform: scale(0.9); }
-        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .btn-upload {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--c-gold);
+            color: var(--c-gold);
+            padding: 12px 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-upload:hover {
+            background: rgba(212, 175, 55, 0.2);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .hint {
+            display: block;
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* Hidden Utility Class */
+        .ui-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--c-black);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(212, 175, 55, 0.1);
+            border-top: 2px solid var(--c-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .loading-text {
+            color: var(--c-gold);
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            letter-spacing: 3px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Webcam Container (Hidden Logic) */
+        #webcam-container {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            opacity: 0; 
+            pointer-events: none;
+        }
     </style>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+            "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm"
+        }
+    }
+    </script>
 </head>
 <body>
 
-    <div class="game-bg"></div>
-    <div class="danmaku-container" id="danmakuContainer"></div>
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loading-text">LOADING HOLIDAY MAGIC</div>
+    </div>
 
-    <div class="ui-layer">
-        <div class="score-board">
-            <span>🔥 饺子热度:</span>
-            <span class="score-num" id="score">0</span>
-        </div>
+    <div id="ui-layer">
+        <h1>Merry Christmas</h1>
         
-        <div class="progress-container">
-            <div class="progress-label" id="levelLabel">当前等级：厨房萌新</div>
-            <div class="progress-bar-bg">
-                <div class="progress-bar-fill" id="progressBar"></div>
-            </div>
+        <div class="upload-wrapper">
+            <button class="btn-upload" onclick="document.getElementById('file-input').click()">Add Memories</button>
+            <span class="hint">Press 'H' to Hide Controls</span>
+            <input type="file" id="file-input" accept="image/*" style="display: none;">
         </div>
     </div>
 
-    <div id="gameArea"></div>
-
-    <div class="pot-container">
-        <div class="bubble" style="left: 20%; animation-delay: 0s;"></div>
-        <div class="bubble" style="left: 45%; animation-delay: 0.2s;"></div>
-        <div class="bubble" style="left: 75%; animation-delay: 0.5s;"></div>
-        <div class="pot-body">
-            <div class="soup"></div>
-            <div class="pot-label">🥟</div>
-        </div>
+    <div id="webcam-container">
+        <video id="webcam" autoplay playsinline></video>
+        <canvas id="cv-output" width="160" height="120"></canvas>
     </div>
 
-    <div class="win-screen" id="winScreen">
-        <div style="font-size: 80px; margin-bottom: 10px;">🏮</div>
-        <h1 class="win-title">冬至大吉！</h1>
-        <div class="win-text">
-            恭喜！你已成为“冬至食神”<br>
-            这锅满载福气的饺子请收好：<br>
-            <span style="color: var(--gold);">吃掉忧愁，煮掉烦恼，余生皆是温暖。</span>
-        </div>
-        <button class="win-btn" onclick="location.reload()">再煮一锅福气</button>
-    </div>
+    <script type="module">
+        import * as THREE from 'three';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 
-    <script>
-        const danmakuTexts = [
-            "冬至大吉！", "饺子配酒，越喝越有", "汤圆圆圆，好运连连", "多吃饺子不冻耳朵", 
-            "冬至阳生春又来", "又是温暖的一年", "加点醋，更好吃！", "祝你眉目舒展，顺问冬安", 
-            "好香啊，流口水了", "福气进锅，烦恼拜拜", "健康长寿，财源滚滚", "这一锅我承包了", 
-            "冬至快乐，全家幸福", "暖暖的，很贴心", "冬至快乐，万事顺遂", "冬至是北半球黑夜最长的一天",
-            "把快乐煮进锅里", "心想事成，岁岁平安", "最暖不过饺子香",
-            "冬至已至，幸福将至", "瑞雪兆丰年", "年终岁末，团圆万岁"
-        ];
-        
-        const colors = ['#ffffff', '#fffa65', '#ffaf40', '#ff4d4d', '#7bed9f'];
-        const ingredients = ['🥟', '🍢', '🥬', '🍄', '🥩', '🌶️', '🍥', '🌽'];
-        
-        let score = 0;
-        const maxScore = 100;
-        let gameActive = true;
-        let spawnRate = 800;
-        let spawnTimer;
+        // --- Configuration & State ---
+        const CONFIG = {
+            colors: { gold: 0xd4af37, cream: 0xfceea7, red: 0x8a0303, green: 0x0f3b1e },
+            particles: { main: 1500, dust: 2500 },
+            camera: { pos: new THREE.Vector3(0, 2, 50) }
+        };
 
-        const scoreEl = document.getElementById('score');
-        const progressBar = document.getElementById('progressBar');
-        const levelLabel = document.getElementById('levelLabel');
-        const gameArea = document.getElementById('gameArea');
-        const potContainer = document.querySelector('.pot-container');
-        const winScreen = document.getElementById('winScreen');
-        const danmakuContainer = document.getElementById('danmakuContainer');
+        const STATE = {
+            mode: 'TREE', // TREE, SCATTER, FOCUS
+            rotationTarget: { x: 0, y: 0 },
+            focusTarget: null // Reference to the focused photo object
+        };
 
-        // 弹幕系统
-        function spawnDanmaku() {
-            if (!gameActive && score < maxScore) return; 
-            const el = document.createElement('div');
-            el.className = 'danmaku-item';
-            el.innerText = danmakuTexts[Math.floor(Math.random() * danmakuTexts.length)];
-            el.style.top = Math.random() * 60 + 5 + '%'; 
-            el.style.fontSize = (Math.random() * 0.3 + 0.9) + 'rem';
-            el.style.color = colors[Math.floor(Math.random() * colors.length)];
-            el.style.opacity = Math.random() * 0.4 + 0.5;
-            const duration = Math.random() * 4 + 5; 
-            el.style.animationDuration = duration + 's';
-            danmakuContainer.appendChild(el);
-            setTimeout(() => el.remove(), duration * 1000);
-        }
-        setInterval(spawnDanmaku, 800); 
-
-        // 核心游戏逻辑
-        function spawnIngredient() {
-            if (!gameActive) return;
-            const el = document.createElement('div');
-            el.className = 'ingredient';
-            el.innerText = ingredients[Math.floor(Math.random() * ingredients.length)];
-            el.style.left = (Math.random() * 80 + 10) + 'vw';
-            const duration = Math.random() * 1.5 + 2; 
-            el.style.animationDuration = duration + 's';
-
-            const handleCapture = (e) => {
-                if (!gameActive) return;
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                captureIngredient(el, clientX, clientY);
-            };
-
-            el.addEventListener('touchstart', (e) => { 
-                e.preventDefault(); 
-                handleCapture(e); 
-            }, { passive: false }); // 确保preventDefault生效
-            el.addEventListener('mousedown', handleCapture);
-
-            gameArea.appendChild(el);
-            setTimeout(() => { if (el.parentNode) el.remove(); }, duration * 1000);
-        }
-
-        function captureIngredient(el, x, y) {
-            if (el.classList.contains('captured')) return;
-            el.classList.add('captured');
-            showClickFx(x, y);
-
-            const potRect = potContainer.getBoundingClientRect();
-            el.style.left = (potRect.left + potRect.width / 2 - 20) + 'px';
-            el.style.top = (potRect.top + 20) + 'px';
-            el.style.transform = 'scale(0.2) rotate(360deg)';
-            el.style.opacity = '0';
-
-            updateScore(5);
-            setTimeout(() => el.remove(), 400);
-        }
-
-        function showClickFx(x, y) {
-            const fx = document.createElement('div');
-            fx.className = 'click-fx';
-            fx.innerText = "+🔥";
-            fx.style.left = x + 'px';
-            fx.style.top = y + 'px';
-            document.body.appendChild(fx);
-            setTimeout(() => fx.remove(), 800);
-        }
-
-        function updateScore(add) {
-            score += add;
-            if (score > maxScore) score = maxScore;
-            scoreEl.innerText = score;
-            const pct = (score / maxScore) * 100;
-            progressBar.style.width = pct + '%';
-
-            if (pct < 30) levelLabel.innerText = "当前等级：厨房萌新";
-            else if (pct < 60) levelLabel.innerText = "当前等级：面点师傅";
-            else if (pct < 90) levelLabel.innerText = "当前等级：特级大厨";
-            else levelLabel.innerText = "🏆 冬至食神 🏆";
-
-            if (pct > 40 && spawnRate === 800) restartTimer(600);
-            if (pct > 80 && spawnRate === 600) restartTimer(400);
-            if (score >= maxScore) gameWin();
-        }
-
-        function restartTimer(newRate) {
-            clearInterval(spawnTimer);
-            spawnRate = newRate;
-            spawnTimer = setInterval(spawnIngredient, spawnRate);
-        }
-
-        function gameWin() {
-            gameActive = false;
-            clearInterval(spawnTimer);
-            // 清除屏幕上剩余的食材
-            document.querySelectorAll('.ingredient').forEach(i => i.remove());
-            
-            // 修复：先停止所有动画和交互，再显示胜利界面
-            setTimeout(() => {
-                // 禁用页面触摸事件，防止弹窗抖动
-                document.body.style.touchAction = 'none';
-                winScreen.classList.add('show');
+        // --- Asset Generator (Procedural Textures) ---
+        class AssetGenerator {
+            static createCandyCaneTexture() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 64; canvas.height = 64;
+                const ctx = canvas.getContext('2d');
                 
-                // 优化庆祝特效的执行时机，避免和弹窗动画冲突
-                setTimeout(() => {
-                    for(let i=0; i<30; i++) {
-                        setTimeout(() => {
-                            const rx = Math.random() * window.innerWidth;
-                            const ry = Math.random() * window.innerHeight;
-                            showClickFx(rx, ry);
-                        }, i * 100);
-                    }
-                }, 300); // 延迟执行特效，避免弹窗抖动
-            }, 600);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, 64, 64);
+                
+                ctx.fillStyle = '#cc0000';
+                ctx.beginPath();
+                for(let i = -64; i < 128; i += 16) {
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i + 10, 0);
+                    ctx.lineTo(i - 20, 64);
+                    ctx.lineTo(i - 30, 64);
+                }
+                ctx.fill();
+                
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+                return tex;
+            }
+
+            static createDefaultPhoto() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512; canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                
+                // Background
+                ctx.fillStyle = '#fceea7';
+                ctx.fillRect(0, 0, 512, 512);
+                
+                // Border
+                ctx.strokeStyle = '#d4af37';
+                ctx.lineWidth = 20;
+                ctx.strokeRect(10, 10, 492, 492);
+                
+                // Text
+                ctx.fillStyle = '#0f3b1e';
+                ctx.font = 'bold 60px "Times New Roman"';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('JOYEUX', 256, 200);
+                ctx.fillText('NOEL', 256, 280);
+                
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.colorSpace = THREE.SRGBColorSpace;
+                return tex;
+            }
         }
 
-        // 初始化
-        spawnTimer = setInterval(spawnIngredient, spawnRate);
-        for(let i=0; i<6; i++) spawnDanmaku();
-        
-        // 适配移动端旋转屏幕的情况
-        window.addEventListener('resize', () => {
-            if (winScreen.classList.contains('show')) {
-                winScreen.style.width = '100vw';
-                winScreen.style.height = '100vh';
+        // --- Vision Manager (MediaPipe) ---
+        class VisionManager {
+            constructor(onGesture, onMove) {
+                this.video = document.getElementById('webcam');
+                this.lastVideoTime = -1;
+                this.onGesture = onGesture;
+                this.onMove = onMove;
+                this.handLandmarker = null;
             }
-        });
+
+            async init() {
+                const vision = await FilesetResolver.forVisionTasks(
+                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+                );
+                
+                this.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+                    baseOptions: {
+                        modelAssetPath: `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`,
+                        delegate: "GPU"
+                    },
+                    runningMode: "VIDEO",
+                    numHands: 1
+                });
+
+                // Start Webcam
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+                    this.video.srcObject = stream;
+                    this.video.addEventListener("loadeddata", () => this.predict());
+                } catch (e) {
+                    console.warn("Webcam access denied or unavailable", e);
+                }
+            }
+
+            predict() {
+                if (this.video.currentTime !== this.lastVideoTime) {
+                    this.lastVideoTime = this.video.currentTime;
+                    const results = this.handLandmarker.detectForVideo(this.video, performance.now());
+                    
+                    if (results.landmarks.length > 0) {
+                        this.processGestures(results.landmarks[0]);
+                    }
+                }
+                requestAnimationFrame(() => this.predict());
+            }
+
+            processGestures(landmarks) {
+                const thumb = landmarks[4];
+                const index = landmarks[8];
+                const wrist = landmarks[0];
+                const tips = [landmarks[8], landmarks[12], landmarks[16], landmarks[20]];
+
+                // Interaction Mapping (Palm Center - Landmark 9)
+                const palm = landmarks[9];
+                // Map 0..1 to -0.5..0.5 radians (approx) for rotation
+                const rotX = (palm.y - 0.5) * 1.0; 
+                const rotY = (palm.x - 0.5) * 1.0;
+                this.onMove(rotX, rotY);
+
+                // Gesture Algorithms
+                
+                // 1. Pinch (Thumb to Index) -> FOCUS
+                const pinchDist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+                if (pinchDist < 0.05) {
+                    this.onGesture('FOCUS');
+                    return;
+                }
+
+                // Calculate average distance of fingertips to wrist
+                let totalDist = 0;
+                tips.forEach(tip => {
+                    totalDist += Math.hypot(tip.x - wrist.x, tip.y - wrist.y);
+                });
+                const avgDist = totalDist / 4;
+
+                // 2. Fist -> TREE
+                if (avgDist < 0.25) {
+                    this.onGesture('TREE');
+                }
+                // 3. Open Hand -> SCATTER
+                else if (avgDist > 0.4) {
+                    this.onGesture('SCATTER');
+                }
+            }
+        }
+
+        // --- Main Experience ---
+        class Experience {
+            constructor() {
+                this.initScene();
+                this.initPostProcessing();
+                this.initContent();
+                this.initListeners();
+                
+                this.vision = new VisionManager(
+                    (mode) => this.setMode(mode),
+                    (rx, ry) => {
+                        STATE.rotationTarget.x = rx;
+                        STATE.rotationTarget.y = ry;
+                    }
+                );
+                
+                // Start Loop
+                this.clock = new THREE.Clock();
+                this.animate();
+
+                // Initialization Sequence
+                Promise.all([
+                    this.vision.init(),
+                    new Promise(r => setTimeout(r, 1500)) // Min loading time
+                ]).then(() => {
+                    document.getElementById('loader').style.opacity = '0';
+                    setTimeout(() => document.getElementById('loader').remove(), 800);
+                });
+            }
+
+            initScene() {
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+                this.renderer.toneMapping = THREE.ReinhardToneMapping;
+                this.renderer.toneMappingExposure = 2.2;
+                document.body.appendChild(this.renderer.domElement);
+
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.copy(CONFIG.camera.pos);
+
+                // Environment
+                const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+                this.scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+                // Lighting
+                const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+                const innerPoint = new THREE.PointLight(0xffaa00, 2, 20);
+                innerPoint.position.set(0, 0, 0);
+                
+                const goldSpot = new THREE.SpotLight(CONFIG.colors.gold, 1200);
+                goldSpot.position.set(30, 40, 40);
+                goldSpot.angle = 0.5;
+                goldSpot.penumbra = 0.5;
+
+                const blueSpot = new THREE.SpotLight(0x4444ff, 600);
+                blueSpot.position.set(-30, 20, -30);
+
+                this.scene.add(ambient, innerPoint, goldSpot, blueSpot);
+
+                this.mainGroup = new THREE.Group();
+                this.scene.add(this.mainGroup);
+            }
+
+            initPostProcessing() {
+                this.composer = new EffectComposer(this.renderer);
+                this.composer.addPass(new RenderPass(this.scene, this.camera));
+
+                const bloomPass = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight),
+                    0.45, // strength
+                    0.4,  // radius
+                    0.7   // threshold
+                );
+                this.composer.addPass(bloomPass);
+            }
+
+            initContent() {
+                this.particles = [];
+                this.geometries = {
+                    box: new THREE.BoxGeometry(0.8, 0.8, 0.8),
+                    sphere: new THREE.SphereGeometry(0.5, 32, 32),
+                    cane: this.createCaneGeometry()
+                };
+
+                this.materials = {
+                    gold: new THREE.MeshStandardMaterial({ 
+                        color: CONFIG.colors.gold, metalness: 0.9, roughness: 0.1 
+                    }),
+                    green: new THREE.MeshStandardMaterial({ 
+                        color: CONFIG.colors.green, roughness: 0.8 
+                    }),
+                    red: new THREE.MeshPhysicalMaterial({ 
+                        color: CONFIG.colors.red, metalness: 0.1, roughness: 0.2, clearcoat: 1.0 
+                    }),
+                    cane: new THREE.MeshStandardMaterial({ 
+                        map: AssetGenerator.createCandyCaneTexture() 
+                    })
+                };
+
+                // Create Main Particles
+                for (let i = 0; i < CONFIG.particles.main; i++) {
+                    const type = Math.random();
+                    let mesh;
+                    
+                    if (type < 0.6) {
+                        mesh = new THREE.Mesh(this.geometries.box, Math.random() > 0.5 ? this.materials.gold : this.materials.green);
+                        mesh.userData.type = 'BOX';
+                    } else if (type < 0.9) {
+                        mesh = new THREE.Mesh(this.geometries.sphere, this.materials.red);
+                        mesh.userData.type = 'SPHERE';
+                    } else {
+                        mesh = new THREE.Mesh(this.geometries.cane, this.materials.cane);
+                        mesh.userData.type = 'CANE';
+                        mesh.scale.set(0.3, 0.3, 0.3);
+                    }
+
+                    this.initParticle(mesh, i);
+                    this.mainGroup.add(mesh);
+                    this.particles.push(mesh);
+                }
+
+                // Dust
+                const dustGeo = new THREE.BufferGeometry();
+                const dustPos = [];
+                for(let i=0; i<CONFIG.particles.dust; i++) {
+                    const r = 25 * Math.cbrt(Math.random());
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    dustPos.push(
+                        r * Math.sin(phi) * Math.cos(theta),
+                        r * Math.sin(phi) * Math.sin(theta),
+                        r * Math.cos(phi)
+                    );
+                }
+                dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dustPos, 3));
+                const dustMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.1, transparent: true, opacity: 0.4 });
+                this.scene.add(new THREE.Points(dustGeo, dustMat));
+
+                // Add Default Photo
+                this.addPhotoToScene(AssetGenerator.createDefaultPhoto());
+            }
+
+            createCaneGeometry() {
+                const path = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, -1, 0),
+                    new THREE.Vector3(0, 1, 0),
+                    new THREE.Vector3(0.5, 1.5, 0),
+                    new THREE.Vector3(0.8, 1.3, 0)
+                ]);
+                return new THREE.TubeGeometry(path, 20, 0.15, 8, false);
+            }
+
+            initParticle(mesh, idx) {
+                // Initialize physics data
+                mesh.userData = {
+                    ...mesh.userData,
+                    idx: idx,
+                    velocity: new THREE.Vector3((Math.random()-0.5)*0.05, (Math.random()-0.5)*0.05, (Math.random()-0.5)*0.05),
+                    rotSpeed: new THREE.Vector3((Math.random()-0.5)*0.02, (Math.random()-0.5)*0.02, 0),
+                    targetPos: new THREE.Vector3(),
+                    targetScale: new THREE.Vector3(1,1,1),
+                    scatterPos: this.getScatterPos()
+                };
+                
+                // Initial Tree Position calculation
+                this.calculateTreePos(mesh, idx, CONFIG.particles.main);
+                mesh.position.copy(mesh.userData.targetPos);
+            }
+
+            getScatterPos() {
+                const r = 8 + Math.random() * 12; // 8 to 20
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                return new THREE.Vector3(
+                    r * Math.sin(phi) * Math.cos(theta),
+                    r * Math.sin(phi) * Math.sin(theta),
+                    r * Math.cos(phi)
+                );
+            }
+
+            calculateTreePos(mesh, i, total) {
+                const y = -15 + (i / total) * 30; // -15 to 15
+                const normH = (y + 15) / 30;
+                const r = 12 * (1 - normH); // Radius tapers up
+                const theta = normH * 50 * Math.PI;
+                
+                mesh.userData.targetPos.set(
+                    Math.cos(theta) * r,
+                    y,
+                    Math.sin(theta) * r
+                );
+                mesh.userData.targetScale.set(1,1,1);
+                if (mesh.userData.type === 'PHOTO') mesh.userData.targetScale.set(1.5, 1.5, 1.5);
+            }
+
+            addPhotoToScene(texture) {
+                const photoGroup = new THREE.Group();
+                
+                // Frame
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 0.1), this.materials.gold);
+                
+                // Image
+                const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: texture }));
+                plane.position.z = 0.06;
+                
+                photoGroup.add(frame, plane);
+                photoGroup.userData.type = 'PHOTO';
+                
+                this.initParticle(photoGroup, this.particles.length);
+                this.mainGroup.add(photoGroup);
+                this.particles.push(photoGroup);
+
+                // Recalculate tree positions to include new item
+                this.particles.forEach((p, i) => this.calculateTreePos(p, i, this.particles.length));
+            }
+
+            setMode(newMode) {
+                if (STATE.mode === newMode) return;
+                STATE.mode = newMode;
+                
+                if (newMode === 'FOCUS') {
+                    // Pick random photo
+                    const photos = this.particles.filter(p => p.userData.type === 'PHOTO');
+                    if (photos.length > 0) {
+                        STATE.focusTarget = photos[Math.floor(Math.random() * photos.length)];
+                    } else {
+                        STATE.mode = 'SCATTER'; // Fallback
+                    }
+                }
+            }
+
+            initListeners() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.composer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                window.addEventListener('keydown', (e) => {
+                    if (e.key.toLowerCase() === 'h') {
+                        document.getElementById('ui-layer').classList.toggle('ui-hidden');
+                    }
+                });
+
+                const input = document.getElementById('file-input');
+                input.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            new THREE.TextureLoader().load(ev.target.result, (t) => {
+                                t.colorSpace = THREE.SRGBColorSpace;
+                                this.addPhotoToScene(t);
+                            });
+                        };
+                        reader.readAsDataURL(e.target.files[0]);
+                    }
+                });
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                const delta = this.clock.getDelta();
+                const time = this.clock.getElapsedTime();
+
+                // Smooth Rotation Interaction
+                this.mainGroup.rotation.y += (STATE.rotationTarget.y - this.mainGroup.rotation.y) * 0.1;
+                this.mainGroup.rotation.x += (STATE.rotationTarget.x - this.mainGroup.rotation.x) * 0.1;
+                
+                // Continuous slow rotation if idle
+                if (Math.abs(STATE.rotationTarget.y) < 0.01) {
+                    this.mainGroup.rotation.y += 0.002;
+                }
+
+                // Update Particles based on State
+                this.particles.forEach(p => {
+                    let target = new THREE.Vector3();
+                    let scaleTarget = new THREE.Vector3();
+
+                    if (STATE.mode === 'TREE') {
+                        target.copy(p.userData.targetPos);
+                        scaleTarget.copy(p.userData.targetScale);
+                        
+                        // Subtle bobbing
+                        target.y += Math.sin(time + p.userData.idx) * 0.1;
+                    } 
+                    else if (STATE.mode === 'SCATTER') {
+                        target.copy(p.userData.scatterPos);
+                        scaleTarget.set(1,1,1);
+                        
+                        // Self rotation in scatter
+                        p.rotation.x += p.userData.rotSpeed.x;
+                        p.rotation.y += p.userData.rotSpeed.y;
+                    }
+                    else if (STATE.mode === 'FOCUS') {
+                        if (p === STATE.focusTarget) {
+                            // Target position in front of camera (0, 2, 35) adjusted for group rotation
+                            // Simplified: Just move to local 0,0,35 relative to group inverse
+                            target.set(0, 0, 35);
+                            scaleTarget.set(4.5, 4.5, 4.5);
+                            
+                            // Keep photo upright
+                            p.rotation.set(0,0,0);
+                        } else {
+                            // Others scatter
+                            target.copy(p.userData.scatterPos).multiplyScalar(1.5); // Push further out
+                            scaleTarget.set(0.5, 0.5, 0.5);
+                        }
+                    }
+
+                    // Lerp position & scale
+                    p.position.lerp(target, 0.05);
+                    p.scale.lerp(scaleTarget, 0.05);
+                });
+
+                this.composer.render();
+            }
+        }
+
+        // Initialize
+        new Experience();
     </script>
 </body>
 </html>
